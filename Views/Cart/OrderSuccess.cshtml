@@ -1,0 +1,63 @@
+﻿@model Order
+@{
+    ViewData["Title"] = "Заказ оформлен";
+}
+
+<div class="container mt-5">
+    <div class="card text-center">
+        <div class="card-header bg-success text-white">
+            <h2><i class="bi bi-check-circle"></i> Заказ успешно оформлен!</h2>
+        </div>
+        <div class="card-body">
+            <h3 class="card-title">Спасибо за ваш заказ!</h3>
+            <p class="card-text">Номер вашего заказа: <strong>#@Model.OrderNumber</strong></p>
+
+            <div class="alert alert-info text-start">
+                <h5>Информация о заказе:</h5>
+                <ul>
+                    <li><strong>Имя:</strong> @Model.CustomerName</li>
+                    <li><strong>Email:</strong> @Model.CustomerEmail</li>
+                    <li><strong>Телефон:</strong> @Model.CustomerPhone</li>
+                    <li><strong>Статус:</strong> @Model.Status</li>
+                    <li><strong>Общая сумма:</strong> @Model.TotalAmount.ToString("N0") руб.</li>
+                    <li><strong>Дата заказа:</strong> @Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</li>
+                </ul>
+            </div>
+
+            <h5 class="mt-4">Состав заказа:</h5>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>Количество</th>
+                            <th>Цена</th>
+                            <th>Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td>@item.Machine.Name</td>
+                                <td>@item.Quantity</td>
+                                <td>@item.UnitPrice.ToString("N0") руб.</td>
+                                <td>@item.TotalPrice.ToString("N0") руб.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="mt-4">Наш менеджер свяжется с вами в ближайшее время для подтверждения заказа.</p>
+
+            <div class="mt-4">
+                <a href="@Url.Action("Index", "Home")" class="btn btn-primary">Вернуться в магазин</a>
+                <a href="@Url.Action("Contact", "Home")" class="btn btn-outline-secondary">Связаться с нами</a>
+            </div>
+        </div>
+        <div class="card-footer text-muted">
+            Если у вас есть вопросы, звоните: +7 (XXX) XXX-XX-XX
+        </div>
+    </div>
+</div>

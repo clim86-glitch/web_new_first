@@ -1,0 +1,106 @@
+﻿@model Order
+@{
+    ViewData["Title"] = "Оформление заказа";
+}
+
+<div class="container mt-5">
+    <h1 class="mb-4">Оформление заказа</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Контактная информация</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label asp-for="CustomerName" class="form-label">ФИО *</label>
+                            <input asp-for="CustomerName" class="form-control" required>
+                            <span asp-validation-for="CustomerName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CustomerEmail" class="form-label">Email *</label>
+                            <input asp-for="CustomerEmail" type="email" class="form-control" required>
+                            <span asp-validation-for="CustomerEmail" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CustomerPhone" class="form-label">Телефон *</label>
+                            <input asp-for="CustomerPhone" class="form-control" required>
+                            <span asp-validation-for="CustomerPhone" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DeliveryAddress" class="form-label">Адрес доставки</label>
+                            <textarea asp-for="DeliveryAddress" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="DeliveryAddress" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label">Комментарий к заказу</label>
+                            <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6>Информация о доставке:</h6>
+                            <p class="mb-0">
+                                Доставка сельхозтехники осуществляется транспортными компаниями.
+                                После оформления заказа наш менеджер свяжется с вами для уточнения деталей доставки.
+                            </p>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">Подтвердить заказ</button>
+                            <a href="@Url.Action("Index", "Cart")" class="btn btn-outline-secondary">Вернуться в корзину</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Ваш заказ</h5>
+                </div>
+                <div class="card-body">
+                    @{
+                        var cartItems = ViewBag.CartItems as List<CartItem> ?? new List<CartItem>();
+                        var total = cartItems.Sum(i => i.Machine.Price * i.Quantity);
+                    }
+
+                    @if (cartItems.Any())
+                    {
+                        <ul class="list-group list-group-flush mb-3">
+                            @foreach (var item in cartItems)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small>@item.Machine.Name</small>
+                                        <br>
+                                        <small class="text-muted">@item.Quantity × @item.Machine.Price.ToString("N0") руб.</small>
+                                    </div>
+                                    <span>@((item.Machine.Price * item.Quantity).ToString("N0")) руб.</span>
+                                </li>
+                            }
+                        </ul>
+
+                        <div class="d-flex justify-content-between fw-bold fs-5">
+                            <span>Итого:</span>
+                            <span>@total.ToString("N0") руб.</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Корзина пуста</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

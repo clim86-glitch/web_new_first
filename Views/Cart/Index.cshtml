@@ -1,0 +1,127 @@
+﻿@model List<CartItem>
+@{
+    ViewData["Title"] = "Корзина покупок";
+}
+
+<div class="container mt-5">
+    <h1 class="mb-4">Корзина покупок</h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <h4>Ваша корзина пуста</h4>
+            <p>Добавьте товары из <a href="@Url.Action("Index", "Home")">каталога</a>.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Товары в корзине</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Товар</th>
+                                    <th>Цена</th>
+                                    <th>Количество</th>
+                                    <th>Сумма</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img src="@item.Machine.ImageUrl" alt="@item.Machine.Name"
+                                                     style="width: 80px; height: 60px; object-fit: cover; margin-right: 15px;">
+                                                <div>
+                                                    <h6>@item.Machine.Name</h6>
+                                                    <small class="text-muted">@item.Machine.Category</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@item.Machine.Price.ToString("N0") руб.</td>
+                                        <td>
+                                            <form method="post" action="@Url.Action("UpdateQuantity", "Cart")" class="d-inline">
+                                                <input type="hidden" name="cartItemId" value="@item.Id">
+                                                <div class="input-group" style="width: 120px;">
+                                                    <input type="number" name="quantity" value="@item.Quantity"
+                                                           min="1" max="100" class="form-control form-control-sm">
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                        <i class="bi bi-arrow-clockwise"></i>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        <td>@((item.Machine.Price * item.Quantity).ToString("N0")) руб.</td>
+                                        <td>
+                                            <form method="post" action="@Url.Action("RemoveFromCart", "Cart")">
+                                                <input type="hidden" name="cartItemId" value="@item.Id">
+                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                        onclick="return confirm('Удалить товар из корзины?')">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+
+                        <form method="post" action="@Url.Action("ClearCart", "Cart")">
+                            <button type="submit" class="btn btn-outline-danger"
+                                    onclick="return confirm('Очистить всю корзину?')">
+                                Очистить корзину
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Итого</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td>Товары:</td>
+                                <td class="text-end">@Model.Sum(i => i.Quantity) шт.</td>
+                            </tr>
+                            <tr>
+                                <td>Общая сумма:</td>
+                                <td class="text-end fw-bold fs-5">@ViewBag.CartTotal.ToString("N0") руб.</td>
+                            </tr>
+                        </table>
+
+                        <div class="d-grid gap-2">
+                            <a href="@Url.Action("Checkout", "Cart")" class="btn btn-success btn-lg">
+                                Оформить заказ
+                            </a>
+                            <a href="@Url.Action("Index", "Home")" class="btn btn-outline-primary">
+                                Продолжить покупки
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

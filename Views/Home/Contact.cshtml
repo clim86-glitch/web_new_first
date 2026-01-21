@@ -1,0 +1,40 @@
+﻿@{
+    ViewData["Title"] = "Контакты";
+}
+
+<div class="container mt-5">
+    <h1>Контакты</h1>
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert alert-success">@ViewBag.Message</div>
+    }
+
+    <div class="row">
+        <div class="col-md-6">
+            <h4>Наши контакты:</h4>
+            <p><strong>Телефон:</strong> +7 (953) 133-43-34</p>
+            <p><strong>Email:</strong> info@agrotech.ru</p>
+            <p><strong>Адрес:</strong> г. Рязань, ул. Новая, д. 11</p>
+        </div>
+
+        <div class="col-md-6">
+            <h4>Оставить заявку:</h4>
+            <form method="post">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Имя</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" required>
+                </div>
+                <div class="mb-3">
+                    <label for="message" class="form-label">Сообщение</label>
+                    <textarea class="form-control" id="message" name="message" rows="4" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Отправить</button>
+            </form>
+        </div>
+    </div>
+</div>

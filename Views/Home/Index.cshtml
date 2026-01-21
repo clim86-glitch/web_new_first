@@ -1,0 +1,78 @@
+﻿@model List<Machine>
+@{
+    ViewData["Title"] = "Продажа сельхозтехники";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Сельхозтехника</h1>
+    <p class="lead">Продажа новой и б/у сельхозтехники</p>
+</div>
+
+<!-- Фильтры и поиск -->
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="get" class="row g-2">
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control" placeholder="Поиск техники..."
+                           value="@ViewBag.SearchTerm">
+                </div>
+                <div class="col-md-4">
+                    <select name="category" class="form-select" onchange="this.form.submit()">
+                        <option value="">Все категории</option>
+                        @foreach (var category in ViewBag.Categories)
+                        {
+                            <option value="@category"
+                                    selected="@(ViewBag.SelectedCategory == category ? "selected" : null)">
+                                @category
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">Найти</button>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">Сбросить</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Каталог техники -->
+<div class="container mt-5">
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Техника не найдена. Попробуйте изменить параметры поиска.
+        </div>
+    }
+
+    <div class="row">
+        @foreach (var machine in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <img src="@machine.ImageUrl" class="card-img-top" alt="@machine.Name"
+                         style="height: 200px; object-fit: cover; background-color: #f8f9fa;">
+                    <div class="card-body">
+                        <h5 class="card-title">@machine.Name</h5>
+                        <p class="card-text">@machine.Description</p>
+                        <p class="text-success fw-bold">@machine.Price.ToString("N0") руб.</p>
+                        <p class="text-muted small">Год: @machine.Year</p>
+                        <span class="badge bg-info">@machine.Category</span>
+                        <span class="badge @(machine.InStock ? "bg-success" : "bg-warning")">
+                            @(machine.InStock ? "В наличии" : "Под заказ")
+                        </span>
+                    </div>
+                    <div class="card-footer">
+                        <a href="@Url.Action("Machine", new { id = machine.Id })" class="btn btn-primary">Подробнее</a>
+                        <form method="post" action="@Url.Action("Buy", new { id = machine.Id })" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-success">Купить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
